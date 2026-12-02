@@ -1,38 +1,24 @@
 #include "driver.h"
 
 
-void debugPrint(PCSTR msg, ...) {
-	CHAR buff[512];
-	va_list args;
-	va_start(args, msg);
-
-	NTSTATUS status = RtlStringCbVPrintfA(
-		buff, 
-		sizeof(buff), 
-		msg, 
-		args
-	);
-	va_end(args);
-	
-	if (NT_SUCCESS(status) || status == STATUS_BUFFER_OVERFLOW)
-		KdPrintEx((DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL, "[>] %s\n", buff));
-	else
-		KdPrintEx((DPFLTR_IHVDRIVER_ID, DPFLTR_INFO_LEVEL, "[X] %s\n", DEBUG_ERROR_MSG));
-}
-
 void driver_ServiceCallback(
 	PDEVICE_OBJECT deviceObject,
 	PKEYBOARD_INPUT_DATA inputDataStart,
 	PKEYBOARD_INPUT_DATA inputDataEnd,
 	PULONG inputDataConsumed
 ) {
-	debugPrint("In ServiceCallback");
+	//debugPrint("In ServiceCallback");
 	WDFDEVICE hDevice;
 	PDEVICE_EXTENSION devExt;
+	//PKEYBOARD_INPUT_DATA inputIndex;
 
 	hDevice = WdfWdmDeviceGetWdfDeviceHandle(deviceObject);
 	devExt = FilterGetData(hDevice);
 
+	//for (inputIndex = inputDataStart; inputIndex != inputDataEnd; inputIndex++) {
+	//	debugPrint("MakeCode: %hu", inputIndex->MakeCode);
+	//	inputIndex->MakeCode = 30;
+	//}
 
 	((PSERVICE_CALLBACK_ROUTINE)(ULONG_PTR)devExt->upperConnectData.ClassService)(
 		devExt->upperConnectData.ClassDeviceObject,
